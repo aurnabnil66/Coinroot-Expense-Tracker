@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/base.layout.astro';
 import Icon from '../components/icon.component.astro';
+import BrandIcon from '../components/brand-icon.component.astro';
 import MoneyTree from '../components/money-tree.component.astro';
 import PhoneMock from '../components/phone-mock.component.astro';
 import { APK_URL, RELEASES_URL, apkQrSvg, getLatestRelease } from '../utils/latest-release.util';
@@ -139,7 +140,7 @@ const releaseDate =
           cash, mobile wallets and savings. Trace any expense back to the salary it came from.
         </p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="#download"><Icon name="android" size={20} />Get it for Android</a>
+          <a class="btn btn-primary" href="#download"><BrandIcon name="android" size={22} class="android-mark" />Get it for Android</a>
           <a class="btn btn-ghost" href="#idea">See how it works</a>
         </div>
         <ul class="hero-facts">
@@ -393,6 +394,7 @@ const releaseDate =
         <span>Coinroot</span>
       </a>
       <p>Every taka has a root. Made in Bangladesh.</p>
+      <p class="credit">The Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the Creative Commons 3.0 Attribution License.</p>
       <p class="copy">© {year} Coinroot</p>
     </div>
   </footer>
@@ -462,6 +464,11 @@ const releaseDate =
     min-height: 42px;
     padding: 0 18px;
     font-size: 14px;
+  }
+  /* Android green on the white "Get it for Android" button. */
+  .hero-actions :global(.android-mark) {
+    color: #3ddc84;
+    filter: drop-shadow(0 1px 0 rgb(30 42 94 / 0.25));
   }
 
   .hero-inner {
@@ -1023,6 +1030,13 @@ const releaseDate =
   }
   .copy {
     margin-left: auto;
+  }
+  /* Attribution the Android robot's licence asks for, on its own line under the footer. */
+  .footer .credit {
+    flex-basis: 100%;
+    order: 10;
+    font-size: 12px;
+    opacity: 0.75;
   }
 
   /* ---------- Responsive ---------- */
