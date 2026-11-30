@@ -3,7 +3,7 @@ import Base from '../layouts/base.layout.astro';
 import Icon from '../components/icon.component.astro';
 import BrandIcon from '../components/brand-icon.component.astro';
 import MoneyTree from '../components/money-tree.component.astro';
-import PhoneMock from '../components/phone-mock.component.astro';
+import AppScreen from '../components/app-screen.component.astro';
 import { APK_URL, RELEASES_URL, REPO_URL, apkQrSvg, getLatestRelease } from '../utils/latest-release.util';
 
 const features = [
@@ -73,6 +73,13 @@ const privacy = [
   { icon: 'eye', title: 'No ads, no tracking', text: 'No analytics in the app, no ad SDKs, nothing sold. This site loads no trackers either.' },
   { icon: 'shield', title: 'Sign-in is optional', text: 'Use it without an account. Sign in only if you want cloud sync, and only your own records are reachable.' },
   { icon: 'code', title: 'Going open source', text: 'The code will be public, so anyone can check what it does with their data.' },
+] as const;
+
+const screens = [
+  { screen: 'transactions', theme: 'light', caption: 'Every entry in one list' },
+  { screen: 'money-tree', theme: 'dark', caption: 'Where each taka came from' },
+  { screen: 'summary', theme: 'light', caption: 'Your month at a glance' },
+  { screen: 'accounts', theme: 'dark', caption: 'Every account, one total' },
 ] as const;
 
 const faqs = [
@@ -205,6 +212,26 @@ const releaseDate =
       </div>
     </section>
 
+    <!-- SCREENS -->
+    <section class="section screens-section" aria-labelledby="screens-title">
+      <div class="container">
+        <div data-reveal>
+          <span class="eyebrow">See it in action</span>
+          <h2 class="section-title" id="screens-title">Calm screens, in light or dark.</h2>
+        </div>
+      </div>
+      <ul class="screens container">
+        {
+          screens.map((s, i) => (
+            <li data-reveal style={`--delay:${i * 0.08}s`}>
+              <AppScreen screen={s.screen} theme={s.theme} sizes="(max-width: 720px) 62vw, 250px" />
+              <p>{s.caption}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
     <!-- HOW IT WORKS -->
     <section class="section steps-section" aria-labelledby="steps-title">
       <div class="container">
@@ -269,8 +296,8 @@ const releaseDate =
         </div>
         <div class="taka-visual" data-reveal style="--delay:.15s">
           <div class="phone-pair">
-            <div class="phone-back"><PhoneMock theme="dark" /></div>
-            <div class="phone-front"><PhoneMock /></div>
+            <div class="phone-back"><AppScreen screen="accounts" theme="dark" sizes="(max-width: 720px) 50vw, 250px" /></div>
+            <div class="phone-front"><AppScreen screen="accounts" sizes="(max-width: 720px) 50vw, 250px" /></div>
           </div>
         </div>
       </div>
@@ -704,6 +731,31 @@ const releaseDate =
     font-size: 12.5px;
   }
 
+  /* ---------- Screens ---------- */
+  .screens-section {
+    padding-top: 0;
+  }
+  .screens {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: clamp(16px, 2.5vw, 32px);
+    align-items: start;
+    margin-top: 48px;
+    margin-bottom: 0;
+    list-style: none;
+  }
+  /* Every other phone sits a little lower, so the row reads as a set, not a grid. */
+  .screens li:nth-child(even) {
+    margin-top: 48px;
+  }
+  .screens p {
+    margin-top: 16px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+    text-align: center;
+  }
+
   /* ---------- Steps ---------- */
   .steps-section {
     background: var(--bg-alt);
@@ -833,21 +885,19 @@ const releaseDate =
     width: min(470px, 100%);
     justify-items: start;
   }
+  /* Each phone is just over half the pair, so they overlap only at the edge and both screens read. */
   .phone-pair > div {
     grid-area: 1 / 1;
-    width: min(290px, 64%);
-  }
-  .phone-pair :global(.phone) {
-    width: 100%;
+    width: 53%;
   }
   .phone-back {
     justify-self: end;
-    /* Tilted around its centre and pulled left, so its corners stay inside the column. */
-    transform: translate(-7%, -6%) rotate(5deg) scale(0.92);
+    /* Tilted around its centre and kept inside the column. */
+    transform: translateY(-5%) rotate(4deg) scale(0.95);
   }
   .phone-front {
     position: relative;
-    transform: translateY(4%);
+    transform: translateY(5%) rotate(-2deg);
   }
   .checks {
     display: grid;
@@ -1150,6 +1200,26 @@ const releaseDate =
     }
     .card-wide {
       grid-column: auto;
+    }
+    /* The screenshots become a row you swipe through, one phone at a time. */
+    .screens {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: min(62%, 240px);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      padding-bottom: 8px;
+    }
+    .screens::-webkit-scrollbar {
+      display: none;
+    }
+    .screens li {
+      scroll-snap-align: center;
+    }
+    .screens li:nth-child(even) {
+      margin-top: 0;
     }
     .ledger-other,
     .js .ledger-other[data-reveal].is-visible {
