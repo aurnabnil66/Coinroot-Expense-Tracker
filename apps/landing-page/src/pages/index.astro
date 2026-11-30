@@ -3,7 +3,7 @@ import Base from '../layouts/base.layout.astro';
 import Icon from '../components/icon.component.astro';
 import BrandIcon from '../components/brand-icon.component.astro';
 import MoneyTree from '../components/money-tree.component.astro';
-import PhoneMock from '../components/phone-mock.component.astro';
+import AppScreen from '../components/app-screen.component.astro';
 import { APK_URL, RELEASES_URL, REPO_URL, apkQrSvg, getLatestRelease } from '../utils/latest-release.util';
 
 const features = [
@@ -72,7 +72,14 @@ const privacy = [
   { icon: 'phone', title: 'On your phone', text: 'Your entries live in a database on your device. It all works with no internet at all.' },
   { icon: 'eye', title: 'No ads, no tracking', text: 'No analytics in the app, no ad SDKs, nothing sold. This site loads no trackers either.' },
   { icon: 'shield', title: 'Sign-in is optional', text: 'Use it without an account. Sign in only if you want cloud sync, and only your own records are reachable.' },
-  { icon: 'code', title: 'Going open source', text: 'The code will be public, so anyone can check what it does with their data.' },
+  { icon: 'code', title: 'Open source', text: 'The code is public on GitHub, so anyone can check what it does with their data.' },
+] as const;
+
+const screens = [
+  { screen: 'transactions', theme: 'light', caption: 'Every entry in one list' },
+  { screen: 'money-tree', theme: 'dark', caption: 'Where each taka came from' },
+  { screen: 'summary', theme: 'light', caption: 'Your month at a glance' },
+  { screen: 'accounts', theme: 'dark', caption: 'Every account, one total' },
 ] as const;
 
 const faqs = [
@@ -82,7 +89,7 @@ const faqs = [
   },
   {
     q: 'Is installing an APK safe?',
-    a: 'Download Coinroot only from this site or its GitHub Releases page. Android will ask you to allow installs from your browser the first time; you can turn that off again afterwards. Small fixes arrive inside the app by themselves; when a new version is out, the app shows a Download button. Install it over the old one: your data stays.',
+    a: 'Coinroot is open source, so anyone can check what it does, and it has no access to your SMS, contacts, location, camera or microphone. Download it only from this site or its GitHub Releases page. Android will ask you to allow installs from your browser the first time; you can turn that off again afterwards. Small fixes arrive inside the app by themselves; when a new version is out, the app shows a Download button. Install it over the old one: your data stays.',
   },
   {
     q: 'Does it work with my bank or mobile wallet?',
@@ -149,6 +156,12 @@ const releaseDate =
           <li>Free</li>
           <li>Works offline</li>
           <li>No ads</li>
+          <li>Open source</li>
+          <li class="fact-star">
+            <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
+              <Icon name="star" size={15} />Star on GitHub
+            </a>
+          </li>
         </ul>
       </div>
       <div class="hero-visual">
@@ -197,6 +210,26 @@ const releaseDate =
           </article>
         </div>
       </div>
+    </section>
+
+    <!-- SCREENS -->
+    <section class="section screens-section" aria-labelledby="screens-title">
+      <div class="container">
+        <div data-reveal>
+          <span class="eyebrow">See it in action</span>
+          <h2 class="section-title" id="screens-title">Calm screens, in light or dark.</h2>
+        </div>
+      </div>
+      <ul class="screens container">
+        {
+          screens.map((s, i) => (
+            <li data-reveal style={`--delay:${i * 0.08}s`}>
+              <AppScreen screen={s.screen} theme={s.theme} sizes="(max-width: 720px) 62vw, 250px" />
+              <p>{s.caption}</p>
+            </li>
+          ))
+        }
+      </ul>
     </section>
 
     <!-- HOW IT WORKS -->
@@ -263,8 +296,8 @@ const releaseDate =
         </div>
         <div class="taka-visual" data-reveal style="--delay:.15s">
           <div class="phone-pair">
-            <div class="phone-back"><PhoneMock theme="dark" /></div>
-            <div class="phone-front"><PhoneMock /></div>
+            <div class="phone-back"><AppScreen screen="accounts" theme="dark" sizes="(max-width: 720px) 50vw, 250px" /></div>
+            <div class="phone-front"><AppScreen screen="accounts" sizes="(max-width: 720px) 50vw, 250px" /></div>
           </div>
         </div>
       </div>
@@ -334,6 +367,19 @@ const releaseDate =
                       Version {release.version} · {releaseDate} · {release.sizeMb} MB · Android
                     </p>
                   )}
+                  <ul class="trust">
+                    <li>
+                      <Icon name="code" size={16} />
+                      <span>
+                        Open source: anyone can{' '}
+                        <a href={REPO_URL} target="_blank" rel="noopener noreferrer">check the code</a>
+                      </span>
+                    </li>
+                    <li>
+                      <Icon name="shield" size={16} />
+                      <span>No access to your SMS, contacts, location, camera or microphone</span>
+                    </li>
+                  </ul>
                 </>
               ) : (
                 <>
@@ -348,6 +394,14 @@ const releaseDate =
                 </>
               )
             }
+            <p class="star-note">
+              <Icon name="star" size={16} />
+              <span>
+                If Coinroot helps you,{' '}
+                <a href={REPO_URL} target="_blank" rel="noopener noreferrer">give it a star on GitHub</a>: it
+                helps others find it.
+              </span>
+            </p>
           </div>
           {
             canDownload ? (
@@ -550,10 +604,29 @@ const releaseDate =
     font-size: 14px;
     animation: rise 0.8s 0.32s ease both;
   }
-  .hero-facts li::before {
+  .hero-facts li:not(.fact-star)::before {
     content: '✓';
     margin-right: 8px;
     color: #34d399;
+  }
+  /* The star request: a link, with a filled yellow star instead of the check. */
+  .fact-star a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #fff;
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: rgb(253 230 138 / 0.5);
+    text-underline-offset: 4px;
+    transition: text-decoration-color 0.2s;
+  }
+  .fact-star a:hover {
+    text-decoration-color: #fde68a;
+  }
+  .fact-star :global(svg) {
+    color: #fde68a;
+    fill: currentColor;
   }
 
   @keyframes rise {
@@ -620,6 +693,7 @@ const releaseDate =
   }
   .ledger li {
     display: flex;
+    align-items: center;
     justify-content: space-between;
     gap: 8px;
     padding: 9px 0;
@@ -630,6 +704,7 @@ const releaseDate =
     font-weight: 500;
   }
   .tag {
+    flex: none;
     padding: 1px 9px;
     border-radius: 999px;
     font-size: 12px;
@@ -671,6 +746,31 @@ const releaseDate =
     font-size: 12.5px;
   }
 
+  /* ---------- Screens ---------- */
+  .screens-section {
+    padding-top: 0;
+  }
+  .screens {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: clamp(16px, 2.5vw, 32px);
+    align-items: start;
+    margin-top: 48px;
+    margin-bottom: 0;
+    list-style: none;
+  }
+  /* Every other phone sits a little lower, so the row reads as a set, not a grid. */
+  .screens li:nth-child(even) {
+    margin-top: 48px;
+  }
+  .screens p {
+    margin-top: 16px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+    text-align: center;
+  }
+
   /* ---------- Steps ---------- */
   .steps-section {
     background: var(--bg-alt);
@@ -694,7 +794,8 @@ const releaseDate =
   .step-n {
     display: block;
     margin-bottom: 18px;
-    background: linear-gradient(135deg, var(--hero-start), var(--hero-end));
+    /* Brand purple into sky: bright enough to read on the card in both themes. */
+    background: linear-gradient(135deg, var(--primary), var(--sky));
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -800,21 +901,19 @@ const releaseDate =
     width: min(470px, 100%);
     justify-items: start;
   }
+  /* Each phone is just over half the pair, so they overlap only at the edge and both screens read. */
   .phone-pair > div {
     grid-area: 1 / 1;
-    width: min(290px, 64%);
-  }
-  .phone-pair :global(.phone) {
-    width: 100%;
+    width: 53%;
   }
   .phone-back {
     justify-self: end;
-    /* Tilted around its centre and pulled left, so its corners stay inside the column. */
-    transform: translate(-7%, -6%) rotate(5deg) scale(0.92);
+    /* Tilted around its centre and kept inside the column. */
+    transform: translateY(-5%) rotate(4deg) scale(0.95);
   }
   .phone-front {
     position: relative;
-    transform: translateY(4%);
+    transform: translateY(5%) rotate(-2deg);
   }
   .checks {
     display: grid;
@@ -857,6 +956,33 @@ const releaseDate =
   /* ---------- Download ---------- */
   .download-section {
     padding-top: 0;
+    padding-bottom: 0;
+  }
+  .trust {
+    display: grid;
+    gap: 8px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+    color: rgb(255 255 255 / 0.75);
+    font-size: 14px;
+  }
+  .trust li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .trust :global(svg) {
+    flex: none;
+    margin-top: 3px;
+    color: #6ee7b7;
+  }
+  .trust a {
+    color: #fff;
+    text-underline-offset: 3px;
+  }
+  .trust a:hover {
+    color: #bae6fd;
   }
   .download {
     position: relative;
@@ -964,6 +1090,31 @@ const releaseDate =
     margin-top: 14px;
     font-size: 15px;
     color: rgb(255 255 255 / 0.7);
+  }
+  .download p.star-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 26px;
+    padding-top: 20px;
+    border-top: 1px solid rgb(255 255 255 / 0.15);
+    font-size: 15px;
+    color: rgb(255 255 255 / 0.75);
+  }
+  /* A filled star, in a warm yellow that reads on the purple. */
+  .star-note :global(svg) {
+    flex: none;
+    fill: currentColor;
+    margin-top: 4px;
+    color: #fde68a;
+  }
+  .star-note a {
+    color: #fff;
+    font-weight: 500;
+    text-underline-offset: 4px;
+  }
+  .star-note a:hover {
+    color: #bae6fd;
   }
   .download .release-meta {
     margin-top: 18px;
@@ -1092,6 +1243,26 @@ const releaseDate =
     }
     .card-wide {
       grid-column: auto;
+    }
+    /* The screenshots become a row you swipe through, one phone at a time. */
+    .screens {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: min(62%, 240px);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      padding-bottom: 8px;
+    }
+    .screens::-webkit-scrollbar {
+      display: none;
+    }
+    .screens li {
+      scroll-snap-align: center;
+    }
+    .screens li:nth-child(even) {
+      margin-top: 0;
     }
     .ledger-other,
     .js .ledger-other[data-reveal].is-visible {
