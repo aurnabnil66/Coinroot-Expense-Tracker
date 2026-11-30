@@ -1,5 +1,6 @@
 import type { PropsWithChildren, ReactNode } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BottomTabInset, MaxContentWidth } from '@/lib/constants';
@@ -17,7 +18,17 @@ type ScreenContainerProps = PropsWithChildren<{
   header?: ReactNode;
 }>;
 
-/** Full-screen background with the app's horizontal padding and max content width. */
+/**
+ * Space kept between the focused field and the top of the keyboard, so its label, hint or error
+ * below it stay visible too.
+ */
+const KEYBOARD_GAP = 32;
+
+/**
+ * Full-screen background with the app's horizontal padding and max content width. The scroll
+ * view is keyboard-aware: with Android edge-to-edge the window no longer shrinks for the
+ * keyboard, so it scrolls the focused field (a note, an amount, a name…) above the keyboard.
+ */
 export function ScreenContainer({
   children,
   safeTop = false,
@@ -35,14 +46,17 @@ export function ScreenContainer({
   }
 
   const scrollView = (
-    <ScrollView
-      className="flex-1 bg-background"
-      contentContainerStyle={{ paddingTop: header ? 0 : paddingTop, paddingBottom, alignItems: 'center' }}
-      keyboardShouldPersistTaps="handled">
-      <View className="w-full px-5" style={{ maxWidth: MaxContentWidth }}>
-        {children}
-      </View>
-    </ScrollView>
+    <View className="flex-1 bg-background">
+      <KeyboardAwareScrollView
+        style={{ flex: 1 }}
+        bottomOffset={KEYBOARD_GAP}
+        contentContainerStyle={{ paddingTop: header ? 0 : paddingTop, paddingBottom, alignItems: 'center' }}
+        keyboardShouldPersistTaps="handled">
+        <View className="w-full px-5" style={{ maxWidth: MaxContentWidth }}>
+          {children}
+        </View>
+      </KeyboardAwareScrollView>
+    </View>
   );
 
   if (!header) return scrollView;
