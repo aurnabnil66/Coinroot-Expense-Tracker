@@ -8,14 +8,12 @@ Before a release: change the heading to the new version, replace the text, commi
 Keep only the newest version here; older notes stay on GitHub Releases.
 -->
 
-## 1.0.0
+## 1.1.0
 
-The first version of Coinroot: one calm place for every taka, whether it sits in a bank, in your wallet, on your phone or in savings that grow month by month.
+A smoother way to write things down, and a quiet nudge whenever something new is ready.
 
-- **Income, expenses and transfers**: moving money between your own accounts is never mistaken for spending.
-- **Money tree**: follow any taka back to where it started, and see what's still left along the way.
-- **Accounts** that know their own balance, with a quick way to match them to what you really have.
-- **Monthly summary**: every month leaves a short story of what came in, what went out and what you set aside.
-- **Backup and spreadsheets**: your records live on your phone, with a backup ready whenever you want one, and room to bring in what you kept elsewhere.
-- **Optional account**: sign in only when you'd like your records on more than one phone; everything else works offline.
-- Light and dark themes, and a Simple mode for the entries you make every day.
+- **Room to type**: whichever field you tap (a note, an amount, a name) now rises above the keyboard instead of hiding behind it.
+- **Update banner**: when a new version is out, Coinroot lets you know and points you to it; until then it stays out of your way.
+- **App updates in Settings**: check for a new version yourself, or let Coinroot look once a day; nothing about you is ever sent.
+- **Clearer savings**: savings accounts, installments and summaries now simply say "savings".
+- Settings shows exactly which version and update you're running, handy whenever you need to ask for help.

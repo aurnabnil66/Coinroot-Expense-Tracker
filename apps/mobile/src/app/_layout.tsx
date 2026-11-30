@@ -3,6 +3,7 @@ import '@/global.css';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import { DatabaseGate } from '@/lib/components';
 import { FontFamily } from '@/lib/constants';
@@ -51,37 +52,40 @@ export default function RootLayout() {
 
   return (
     <GluestackUIProvider mode={themePreference}>
-      <ThemeProvider value={navigationTheme}>
-        <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
-        <DialogProvider>
-          {/* Creates / updates the SQLite tables before any screen renders. */}
-          <DatabaseGate>
-            <Stack screenOptions={{ headerShown: false }}>
-              {/* First launch shows only setup; finishing it switches to the app. */}
-              <Stack.Protected guard={setupDone}>
-                <Stack.Screen name="(tabs)" />
-                <Stack.Screen name="transaction/[id]" options={pushed} />
-                <Stack.Screen name="money-tree/[id]" options={pushed} />
-                <Stack.Screen name="account/[id]" options={pushed} />
-                <Stack.Screen name="categories" options={pushed} />
-                <Stack.Screen name="transaction-form" options={modal} />
-                <Stack.Screen name="account-form" options={modal} />
-                <Stack.Screen name="category-form" options={modal} />
-                <Stack.Screen name="balance-check" options={modal} />
-                <Stack.Screen name="import" options={modal} />
-                <Stack.Screen name="profile-form" options={modal} />
-                <Stack.Screen name="log-in" options={modal} />
-                <Stack.Screen name="sign-up" options={modal} />
-              </Stack.Protected>
-              <Stack.Protected guard={!setupDone}>
-                <Stack.Screen name="setup" />
-              </Stack.Protected>
-              {/* Email links (confirm sign-up, reset password) can open during setup too. */}
-              <Stack.Screen name="auth-callback" options={modal} />
-            </Stack>
-          </DatabaseGate>
-        </DialogProvider>
-      </ThemeProvider>
+      {/* Tracks the keyboard so forms (ScreenContainer) can keep the focused field above it. */}
+      <KeyboardProvider>
+        <ThemeProvider value={navigationTheme}>
+          <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
+          <DialogProvider>
+            {/* Creates / updates the SQLite tables before any screen renders. */}
+            <DatabaseGate>
+              <Stack screenOptions={{ headerShown: false }}>
+                {/* First launch shows only setup; finishing it switches to the app. */}
+                <Stack.Protected guard={setupDone}>
+                  <Stack.Screen name="(tabs)" />
+                  <Stack.Screen name="transaction/[id]" options={pushed} />
+                  <Stack.Screen name="money-tree/[id]" options={pushed} />
+                  <Stack.Screen name="account/[id]" options={pushed} />
+                  <Stack.Screen name="categories" options={pushed} />
+                  <Stack.Screen name="transaction-form" options={modal} />
+                  <Stack.Screen name="account-form" options={modal} />
+                  <Stack.Screen name="category-form" options={modal} />
+                  <Stack.Screen name="balance-check" options={modal} />
+                  <Stack.Screen name="import" options={modal} />
+                  <Stack.Screen name="profile-form" options={modal} />
+                  <Stack.Screen name="log-in" options={modal} />
+                  <Stack.Screen name="sign-up" options={modal} />
+                </Stack.Protected>
+                <Stack.Protected guard={!setupDone}>
+                  <Stack.Screen name="setup" />
+                </Stack.Protected>
+                {/* Email links (confirm sign-up, reset password) can open during setup too. */}
+                <Stack.Screen name="auth-callback" options={modal} />
+              </Stack>
+            </DatabaseGate>
+          </DialogProvider>
+        </ThemeProvider>
+      </KeyboardProvider>
     </GluestackUIProvider>
   );
 }
