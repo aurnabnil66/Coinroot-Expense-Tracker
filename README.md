@@ -1,5 +1,9 @@
 # Coinroot
 
+[![Latest release](https://img.shields.io/github/v/release/aurnabnil66/Coinroot-Expense-Tracker?label=Android%20APK&color=6c4cf1)](../../releases/latest)
+[![GitHub stars](https://img.shields.io/github/stars/aurnabnil66/Coinroot-Expense-Tracker?style=flat&color=6c4cf1)](../../stargazers)
+[![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0-1e2a5e)](LICENSE)
+
 A personal money tracker for Bangladesh (৳ / BDT) that traces every taka back to where it came from.
 
 Money doesn't just get spent: it moves. Salary lands in one bank account, part of it moves to another, an ATM withdrawal turns it into cash, and the cash pays for a rickshaw. Coinroot keeps that chain, so you can see where each expense's money came from and what's left of it. Transfers between your own accounts are never counted as spending.
@@ -52,6 +56,10 @@ Coinroot is local-first. Everything is stored in a database on your phone and th
 ## Install
 
 Download the Android app (APK) from the [Releases](../../releases) page.
+
+## Support the project
+
+Coinroot is free, with no ads and no trackers. If it helps you, the simplest way to support it is to **star this repository** (the ★ Star button at the top of this page): it helps other people find the app. Bug reports and ideas are welcome in [Issues](../../issues).
 
 ## Build from source
 
