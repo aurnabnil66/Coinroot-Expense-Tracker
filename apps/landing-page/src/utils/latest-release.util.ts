@@ -8,7 +8,9 @@
 import QRCode from 'qrcode';
 
 export const RELEASES_REPO = 'aurnabnil66/Coinroot-Expense-Tracker';
-export const RELEASES_URL = `https://github.com/${RELEASES_REPO}/releases`;
+/** The project's source code (the nav's GitHub button). */
+export const REPO_URL = `https://github.com/${RELEASES_REPO}`;
+export const RELEASES_URL = `${REPO_URL}/releases`;
 export const APK_NAME = 'coinroot.apk';
 export const APK_URL = `${RELEASES_URL}/latest/download/${APK_NAME}`;
 
