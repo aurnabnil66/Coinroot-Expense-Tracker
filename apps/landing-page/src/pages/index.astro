@@ -72,7 +72,7 @@ const privacy = [
   { icon: 'phone', title: 'On your phone', text: 'Your entries live in a database on your device. It all works with no internet at all.' },
   { icon: 'eye', title: 'No ads, no tracking', text: 'No analytics in the app, no ad SDKs, nothing sold. This site loads no trackers either.' },
   { icon: 'shield', title: 'Sign-in is optional', text: 'Use it without an account. Sign in only if you want cloud sync, and only your own records are reachable.' },
-  { icon: 'code', title: 'Going open source', text: 'The code will be public, so anyone can check what it does with their data.' },
+  { icon: 'code', title: 'Open source', text: 'The code is public on GitHub, so anyone can check what it does with their data.' },
 ] as const;
 
 const screens = [
@@ -89,7 +89,7 @@ const faqs = [
   },
   {
     q: 'Is installing an APK safe?',
-    a: 'Download Coinroot only from this site or its GitHub Releases page. Android will ask you to allow installs from your browser the first time; you can turn that off again afterwards. Small fixes arrive inside the app by themselves; when a new version is out, the app shows a Download button. Install it over the old one: your data stays.',
+    a: 'Coinroot is open source, so anyone can check what it does, and it has no access to your SMS, contacts, location, camera or microphone. Download it only from this site or its GitHub Releases page. Android will ask you to allow installs from your browser the first time; you can turn that off again afterwards. Small fixes arrive inside the app by themselves; when a new version is out, the app shows a Download button. Install it over the old one: your data stays.',
   },
   {
     q: 'Does it work with my bank or mobile wallet?',
@@ -367,6 +367,19 @@ const releaseDate =
                       Version {release.version} · {releaseDate} · {release.sizeMb} MB · Android
                     </p>
                   )}
+                  <ul class="trust">
+                    <li>
+                      <Icon name="code" size={16} />
+                      <span>
+                        Open source: anyone can{' '}
+                        <a href={REPO_URL} target="_blank" rel="noopener noreferrer">check the code</a>
+                      </span>
+                    </li>
+                    <li>
+                      <Icon name="shield" size={16} />
+                      <span>No access to your SMS, contacts, location, camera or microphone</span>
+                    </li>
+                  </ul>
                 </>
               ) : (
                 <>
@@ -680,6 +693,7 @@ const releaseDate =
   }
   .ledger li {
     display: flex;
+    align-items: center;
     justify-content: space-between;
     gap: 8px;
     padding: 9px 0;
@@ -690,6 +704,7 @@ const releaseDate =
     font-weight: 500;
   }
   .tag {
+    flex: none;
     padding: 1px 9px;
     border-radius: 999px;
     font-size: 12px;
@@ -779,7 +794,8 @@ const releaseDate =
   .step-n {
     display: block;
     margin-bottom: 18px;
-    background: linear-gradient(135deg, var(--hero-start), var(--hero-end));
+    /* Brand purple into sky: bright enough to read on the card in both themes. */
+    background: linear-gradient(135deg, var(--primary), var(--sky));
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -940,6 +956,33 @@ const releaseDate =
   /* ---------- Download ---------- */
   .download-section {
     padding-top: 0;
+    padding-bottom: 0;
+  }
+  .trust {
+    display: grid;
+    gap: 8px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+    color: rgb(255 255 255 / 0.75);
+    font-size: 14px;
+  }
+  .trust li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .trust :global(svg) {
+    flex: none;
+    margin-top: 3px;
+    color: #6ee7b7;
+  }
+  .trust a {
+    color: #fff;
+    text-underline-offset: 3px;
+  }
+  .trust a:hover {
+    color: #bae6fd;
   }
   .download {
     position: relative;
