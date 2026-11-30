@@ -149,6 +149,12 @@ const releaseDate =
           <li>Free</li>
           <li>Works offline</li>
           <li>No ads</li>
+          <li>Open source</li>
+          <li class="fact-star">
+            <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
+              <Icon name="star" size={15} />Star on GitHub
+            </a>
+          </li>
         </ul>
       </div>
       <div class="hero-visual">
@@ -348,6 +354,14 @@ const releaseDate =
                 </>
               )
             }
+            <p class="star-note">
+              <Icon name="star" size={16} />
+              <span>
+                If Coinroot helps you,{' '}
+                <a href={REPO_URL} target="_blank" rel="noopener noreferrer">give it a star on GitHub</a>: it
+                helps others find it.
+              </span>
+            </p>
           </div>
           {
             canDownload ? (
@@ -550,10 +564,29 @@ const releaseDate =
     font-size: 14px;
     animation: rise 0.8s 0.32s ease both;
   }
-  .hero-facts li::before {
+  .hero-facts li:not(.fact-star)::before {
     content: '✓';
     margin-right: 8px;
     color: #34d399;
+  }
+  /* The star request: a link, with a filled yellow star instead of the check. */
+  .fact-star a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #fff;
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: rgb(253 230 138 / 0.5);
+    text-underline-offset: 4px;
+    transition: text-decoration-color 0.2s;
+  }
+  .fact-star a:hover {
+    text-decoration-color: #fde68a;
+  }
+  .fact-star :global(svg) {
+    color: #fde68a;
+    fill: currentColor;
   }
 
   @keyframes rise {
@@ -964,6 +997,31 @@ const releaseDate =
     margin-top: 14px;
     font-size: 15px;
     color: rgb(255 255 255 / 0.7);
+  }
+  .download p.star-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 26px;
+    padding-top: 20px;
+    border-top: 1px solid rgb(255 255 255 / 0.15);
+    font-size: 15px;
+    color: rgb(255 255 255 / 0.75);
+  }
+  /* A filled star, in a warm yellow that reads on the purple. */
+  .star-note :global(svg) {
+    flex: none;
+    fill: currentColor;
+    margin-top: 4px;
+    color: #fde68a;
+  }
+  .star-note a {
+    color: #fff;
+    font-weight: 500;
+    text-underline-offset: 4px;
+  }
+  .star-note a:hover {
+    color: #bae6fd;
   }
   .download .release-meta {
     margin-top: 18px;
