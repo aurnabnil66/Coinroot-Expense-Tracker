@@ -68,6 +68,10 @@ export function releaseBody({ notes, runtimeLine }) {
     '3. Tap **Install**. Installing over an earlier version keeps all your data.',
     '',
     'Small fixes arrive inside the app by themselves. When a new version like this one is out, the app shows a Download button.',
+    '',
+    '---',
+    '',
+    'Coinroot is free and open source. If it helps you, a ⭐ on this repository helps others find it.',
     ...(runtimeLine ? ['', hiddenRuntime(runtimeLine)] : []),
   ].join('\n');
 }
