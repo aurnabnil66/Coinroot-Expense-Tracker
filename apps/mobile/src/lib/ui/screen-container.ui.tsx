@@ -45,12 +45,14 @@ export function ScreenContainer({
     return <View className="flex-1 bg-background" style={{ paddingTop }}>{children}</View>;
   }
 
+  // The status bar space stays outside the scroll view, so content never scrolls under the
+  // status bar (it's transparent with edge-to-edge).
   const scrollView = (
-    <View className="flex-1 bg-background">
+    <View className="flex-1 bg-background" style={{ paddingTop: header ? 0 : paddingTop }}>
       <KeyboardAwareScrollView
         style={{ flex: 1 }}
         bottomOffset={KEYBOARD_GAP}
-        contentContainerStyle={{ paddingTop: header ? 0 : paddingTop, paddingBottom, alignItems: 'center' }}
+        contentContainerStyle={{ paddingBottom, alignItems: 'center' }}
         keyboardShouldPersistTaps="handled">
         <View className="w-full px-5" style={{ maxWidth: MaxContentWidth }}>
           {children}

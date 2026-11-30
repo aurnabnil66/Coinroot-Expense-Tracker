@@ -121,6 +121,9 @@ export function TextField({
         <InputField
           // gluestack types InputField's ref as its props; it is the TextInput instance.
           ref={inputRef as never}
+          // Screen readers name the field by its label; gluestack reads `aria-label` and
+          // otherwise names every field "Input Field".
+          aria-label={label ?? inputProps.placeholder}
           {...PRESETS[type]}
           {...inputProps}
           multiline={multiline}

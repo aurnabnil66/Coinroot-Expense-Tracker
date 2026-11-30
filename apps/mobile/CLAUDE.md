@@ -234,6 +234,7 @@ React Hook Form + Zod via `zodResolver` from `@hookform/resolvers/zod`.
 - **Always `<Controller>`, never `register()`.** React Native's `TextInput` has no DOM ref.
 - **Text inputs:** always `TextField` from `@/lib/ui` (`text-field.ui.tsx`), never gluestack `Input` / `InputField` directly. `type` sets the behaviour: `text` (default) · `nickname` · `email` · `password` / `new-password` (hidden, show / hide button, autofill) · `phone` · `money` (decimal keypad) · `search` (search icon). Other props: `label` (optional), `error`, `hint`, `placeholder`, `multiline`, `maxLength`, `autoFocus`, `readOnly`, `icon`, `suggestions` (chips of earlier values), `size` (`md` h-14 · `sm` h-12), `className`. Single-line text is vertically centred (Android font padding off) and the cursor / selection are purple. The big centred amount input stays `AmountField`; pickers are `SelectField` / `DateField`.
 - **Keyboard must always open:** tapping anywhere on a field (padding, edges, the ৳ sign, the space around the amount) focuses it through `focusInput()` (`src/lib/hooks/use-auto-focus.hook.ts`), which re-focuses an input that's still focused after Back closed the keyboard (a plain `focus()` would leave it closed on Android). `autoFocus` goes through `useAutoFocus(ref)`, which waits for the screen / modal to finish sliding in (`AUTO_FOCUS_DELAY_MS`); never pass the native `autoFocus` prop to a `TextInput`. Any new raw `TextInput` needs both.
+- **Status bar:** with `safeTop`, `ScreenContainer` keeps the status bar's space outside its scroll view, so content never scrolls under the (transparent, edge-to-edge) status bar.
 - **Keyboard covers no field:** Android is edge-to-edge, so the window no longer shrinks for the keyboard. `ScreenContainer` scrolls with `KeyboardAwareScrollView` (`react-native-keyboard-controller`, `bottomOffset` `KEYBOARD_GAP` 32), which scrolls the focused field just above the keyboard on every screen that uses it (all forms and modals do). A new form must use `ScreenContainer` (or `KeyboardAwareScrollView` itself), never a plain `ScrollView`; a plain `KeyboardAvoidingView` needs `behavior="padding"`, and `softwareKeyboardLayoutMode: "pan"` must not be set with it.
 - **Field UI and form wiring stay separate.** Field components in `src/lib/ui` (e.g. a text field, amount field or account picker) take plain `label` / `value` / `onChangeText` / `onBlur` / `error` props and import nothing from `react-hook-form`. The `<Controller>` lives in the screen. Don't pass `control`/`name` into field components.
 - `mode: 'onTouched'`, disable submit while `isSubmitting`, and show DB failures with `setError('root', …)`.
@@ -293,7 +294,6 @@ Later:
 6. Bengali language and digits
 7. ~~App icon and splash in the brand design~~ (done), then open source
 
-Known small design items (deferred): content scrolls under the status bar on long screens.
 
 ## Conventions
 
