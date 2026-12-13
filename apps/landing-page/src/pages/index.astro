@@ -113,7 +113,7 @@ const canDownload = release.status !== 'none';
 const qrSvg = canDownload ? await apkQrSvg() : '';
 const releaseDate =
   release.status === 'available'
-    ? release.publishedAt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+    ? release.publishedAt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Dhaka' })
     : '';
 ---
 
@@ -149,7 +149,7 @@ const releaseDate =
           cash, mobile wallets and savings. Trace any expense back to the salary it came from.
         </p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="#download"><BrandIcon name="android" size={22} class="android-mark" />Get it for Android</a>
+          <a class="btn btn-primary" href="#download"><Icon name="download" size={20} />Get it for Android</a>
           <a class="btn btn-ghost" href="#idea">See how it works</a>
         </div>
         <ul class="hero-facts">
@@ -451,7 +451,6 @@ const releaseDate =
         <span>Coinroot</span>
       </a>
       <p>Every taka has a root. Made in Bangladesh.</p>
-      <p class="credit">The Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the Creative Commons 3.0 Attribution License.</p>
       <p class="copy"><a href="/privacy">Privacy</a> · © {year} Coinroot</p>
     </div>
   </footer>
@@ -550,12 +549,6 @@ const releaseDate =
   .nav-cta:hover {
     background: linear-gradient(180deg, #9078ff, #7656ff);
   }
-  /* Android green on the white "Get it for Android" button. */
-  .hero-actions :global(.android-mark) {
-    color: #3ddc84;
-    filter: drop-shadow(0 1px 0 rgb(30 42 94 / 0.25));
-  }
-
   .hero-inner {
     position: relative;
     display: grid;
@@ -1202,13 +1195,6 @@ const releaseDate =
   .privacy-more a {
     color: var(--primary);
     font-weight: 500;
-  }
-  /* Attribution the Android robot's licence asks for, on its own line under the footer. */
-  .footer .credit {
-    flex-basis: 100%;
-    order: 10;
-    font-size: 12px;
-    opacity: 0.75;
   }
 
   /* ---------- Responsive ---------- */
