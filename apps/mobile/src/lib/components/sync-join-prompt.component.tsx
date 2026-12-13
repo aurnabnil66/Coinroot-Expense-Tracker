@@ -98,6 +98,6 @@ async function askToJoin(dialog: DialogApi, prompt: JoinPrompt) {
     await syncStore.join({ add: false });
     return;
   }
-  // Records stay; with no account the phone keeps working offline.
-  await authStore.signOut().catch(() => undefined);
+  // Records stay, and so does the profile they were made with; the phone keeps working offline.
+  await authStore.signOut({ restoreProfile: true }).catch(() => undefined);
 }

@@ -2,7 +2,15 @@ import type { Session } from '@supabase/supabase-js';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 
-import { createSetting, photoPendingSetting, profileSetting, saveProfile } from '@/lib/storage';
+import {
+  createSetting,
+  forgetProfileBeforeLogIn,
+  keepProfileBeforeLogIn,
+  photoPendingSetting,
+  profileSetting,
+  restoreProfileBeforeLogIn,
+  saveProfile,
+} from '@/lib/storage';
 
 import {
   type AccountProfile,
@@ -128,6 +136,8 @@ async function run<R extends { data: unknown; error: unknown }>(fallback: string
  * and phone, blank where the account has none. Never fails the log-in.
  */
 async function applyAccountProfile(supabase: CoinrootSupabase, session: Session) {
+  // Records made without an account may stay out of it ("Log out and keep them"): their profile comes back then.
+  await keepProfileBeforeLogIn();
   const metadata = session.user.user_metadata;
   const email = session.user.email ?? '';
   let profile = profileFromAccount(profileSetting.get(), readAccountProfile(metadata), email);
@@ -279,9 +289,10 @@ export const authStore = {
 
   /**
    * Signs out on this phone only (other devices stay signed in) and clears the profile
-   * (nickname, email, phone, photo), which belongs to the account.
+   * (nickname, email, phone, photo), which belongs to the account. `restoreProfile`: the phone
+   * keeps records made without an account, so the profile it had before this log-in comes back.
    */
-  async signOut(): Promise<void> {
+  async signOut({ restoreProfile = false }: { restoreProfile?: boolean } = {}): Promise<void> {
     const supabase = getSupabase();
     const current = sessionSetting.get();
     if (supabase && current) {
@@ -295,6 +306,8 @@ export const authStore = {
     remember(null);
     photoPendingSetting.set(null);
     await saveProfile(EMPTY_PROFILE).catch(() => profileSetting.set(EMPTY_PROFILE));
+    if (restoreProfile) await restoreProfileBeforeLogIn();
+    else forgetProfileBeforeLogIn();
   },
 
   /** Emails a link that opens the app's "New password" step. */
