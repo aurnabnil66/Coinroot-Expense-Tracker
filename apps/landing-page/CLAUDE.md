@@ -15,6 +15,7 @@ The landing page for the Coinroot app: what it does, why, privacy, and where to 
 | Path | What |
 |---|---|
 | `src/pages/index.astro` | The page: hero, the idea (transfers vs spending), see it in action (four real screenshots), how it works, features, made for Bangladesh, privacy, download, FAQ, footer |
+| `src/pages/privacy.astro` | The privacy policy (`/privacy`, the Google sign-in consent screen's privacy link): what stays on the phone, what Supabase stores when signed in (incl. Google's name / email / picture), update requests (Expo, GitHub), the site (Vercel logs, no cookies), choices and contact (GitHub issues). Keep it true to `apps/mobile/CLAUDE.md` and bump its `updated` date on every change. Linked from the home page's Privacy section and footer |
 | `src/utils/latest-release.util.ts` | The download: `APK_URL` (`…/releases/latest/download/coinroot.apk`), `getLatestRelease()` (version, date and size of the latest GitHub Release, read at build time) and `apkQrSvg()` (the QR code, drawn at build time with `qrcode`), and `REPO_URL` (the repository, for the nav's GitHub button and the star request) |
 | `src/layouts/base.layout.astro` | `<head>` (meta, social preview, fonts) and the reveal-on-scroll script |
 | `src/components/money-tree.component.astro` | The hero's animated SVG money tree (salary → accounts → spending) |
