@@ -25,6 +25,7 @@
     "@gluestack-ui/utils": "^5.0.6",
     "@hookform/resolvers": "^7.0.1",
     "@legendapp/motion": "^2.5.3",
+    "@react-native-google-signin/google-signin": "^17.0.0",
     "@supabase/supabase-js": "^2.119.0",
     "drizzle-orm": "^0.45.4",
     "expo": "~58.0.22",

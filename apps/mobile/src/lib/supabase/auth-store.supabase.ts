@@ -1,5 +1,6 @@
 import type { Session } from '@supabase/supabase-js';
 import * as Linking from 'expo-linking';
+import * as WebBrowser from 'expo-web-browser';
 
 import { createSetting, photoPendingSetting, profileSetting, saveProfile } from '@/lib/storage';
 
@@ -12,12 +13,13 @@ import {
   readAccountProfile,
 } from './account-profile.supabase';
 import { AUTH_MESSAGES, authErrorMessage } from './auth-messages.supabase';
-import type { AuthLink } from './auth-link.supabase';
+import { type AuthLink, authLinkParams, OAUTH_REDIRECT_PATH, readAuthLink } from './auth-link.supabase';
 import { type CoinrootSupabase, getSupabase } from './client.supabase';
+import { hasNativeGoogleSignIn, NativeGoogleError, pickGoogleAccount } from './google-native.supabase';
 import { downloadAccountPhoto, removeAccountPhoto, uploadAccountPhoto } from './profile-photo.supabase';
 
 /**
- * Sign-in with Supabase Auth (email + password). Signing in is optional: the app works
+ * Sign-in with Supabase Auth (email + password, or Google). Signing in is optional: the app works
  * fully without it, and SQLite stays the source of truth.
  *
  * Supabase keeps the real session (tokens) in its own encrypted storage. The account's id
@@ -89,6 +91,26 @@ function client(): CoinrootSupabase {
 }
 
 /** Runs one Supabase call; every failure (returned or thrown) becomes an `AuthError`. */
+/** Google sign-in with Android's account picker: its ID token becomes the Supabase session. */
+async function signInWithGooglePicker(supabase: CoinrootSupabase): Promise<AuthSession | null> {
+  let idToken: string | null;
+  try {
+    idToken = await pickGoogleAccount();
+  } catch (e) {
+    throw new AuthError(e instanceof NativeGoogleError ? e.message : 'Could not sign in with Google. Please try again.');
+  }
+  if (!idToken) return null;
+  const token = idToken;
+  const data = await run("Google sign-in didn't finish. Please try again.", () =>
+    supabase.auth.signInWithIdToken({ provider: 'google', token })
+  );
+  const session = toAuthSession(data.session);
+  if (!data.session || !session) throw new AuthError("Google sign-in didn't finish. Please try again.");
+  await applyAccountProfile(supabase, data.session);
+  remember(session);
+  return session;
+}
+
 async function run<R extends { data: unknown; error: unknown }>(fallback: string, call: () => Promise<R>): Promise<R['data']> {
   let result: R;
   try {
@@ -207,6 +229,50 @@ export const authStore = {
     const session = toAuthSession(data.session);
     if (!data.session || !session) throw new AuthError('Could not log in. Please try again.');
     await applyAccountProfile(supabase, data.session);
+    remember(session);
+    return session;
+  },
+
+  /**
+   * Logs in with Google; returns `null` when the user closes the picker or browser. A new Google
+   * account is created on the first sign-in, and one whose email already has a Coinroot account
+   * (confirmed) is linked to it by Supabase, so both ways reach the same account and its
+   * synced records.
+   * - Android (APKs with the native library and `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`): Android's
+   *   account picker gives an ID token, which `signInWithIdToken` redeems.
+   * - Elsewhere, the browser. PKCE: it comes back to `coinroot://oauth-callback?code=…`, and the
+   *   code only redeems with the secret this phone stored before opening the browser.
+   */
+  async signInWithGoogle(): Promise<AuthSession | null> {
+    const supabase = client();
+    if (hasNativeGoogleSignIn()) return signInWithGooglePicker(supabase);
+    const redirectTo = Linking.createURL(OAUTH_REDIRECT_PATH);
+    const data = await run('Could not open Google sign-in. Please try again.', () =>
+      supabase.auth.signInWithOAuth({
+        provider: 'google',
+        // Always show Google's account chooser, so another Google account can be picked.
+        options: { redirectTo, skipBrowserRedirect: true, queryParams: { prompt: 'select_account' } },
+      })
+    );
+    if (!data.url) throw new AuthError('Could not open Google sign-in. Please try again.');
+
+    let result: WebBrowser.WebBrowserAuthSessionResult;
+    try {
+      result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+    } catch {
+      throw new AuthError('Could not open the browser for Google sign-in.');
+    }
+    if (result.type !== 'success') return null;
+
+    const link = readAuthLink(authLinkParams(result.url));
+    if (link.kind === 'error') throw new AuthError(link.message);
+    if (link.kind !== 'code') throw new AuthError("Google sign-in didn't finish. Please try again.");
+    const exchanged = await run("Google sign-in didn't finish. Please try again.", () =>
+      supabase.auth.exchangeCodeForSession(link.code)
+    );
+    const session = toAuthSession(exchanged.session);
+    if (!exchanged.session || !session) throw new AuthError("Google sign-in didn't finish. Please try again.");
+    await applyAccountProfile(supabase, exchanged.session);
     remember(session);
     return session;
   },

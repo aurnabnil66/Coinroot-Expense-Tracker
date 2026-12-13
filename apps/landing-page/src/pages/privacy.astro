@@ -1,0 +1,227 @@
+---
+import Base from '../layouts/base.layout.astro';
+import { REPO_URL } from '../utils/latest-release.util';
+
+// Change this date whenever the policy below changes.
+const updated = '13 December 2026';
+const year = new Date().getFullYear();
+---
+
+<Base
+  title="Privacy Policy: Coinroot"
+  description="How Coinroot handles your data: everything stays on your phone, sign-in and cloud sync are optional, and there are no ads or trackers."
+>
+  <header class="top">
+    <nav class="container top-inner" aria-label="Main">
+      <a class="brand" href="/" aria-label="Coinroot home">
+        <img src="/logo.png" alt="" width="30" height="30" />
+        <span>Coinroot</span>
+      </a>
+      <a class="back" href="/">Back to home</a>
+    </nav>
+  </header>
+
+  <main class="container policy">
+    <h1>Privacy Policy</h1>
+    <p class="updated">Last updated {updated}</p>
+
+    <p class="lead">
+      Coinroot is a money tracker that keeps your records on your phone. You don’t need an account to use it. This page explains what
+      Coinroot stores, where, and what leaves your phone if you choose to sign in.
+    </p>
+
+    <section>
+      <h2>In short</h2>
+      <ul>
+        <li>Your entries, accounts and categories are stored on your phone and work without the internet.</li>
+        <li>Signing in is optional. Only if you sign in are your records copied to the cloud, so you can sync and restore them.</li>
+        <li>No ads, no analytics, no tracking. Your data is never sold or shared for advertising.</li>
+        <li>Coinroot doesn’t connect to your bank or wallet and can’t read your SMS, contacts, location, camera or microphone.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>What stays on your phone</h2>
+      <p>
+        Everything you enter: accounts and their opening balances, categories, income, expenses and transfers, notes and “Received
+        from” names. It is kept in a database on your phone, along with your settings (theme, Simple mode) and your profile
+        (nickname, and if you add them, email, phone number and photo). Nothing here leaves your phone unless you sign in, or back
+        it up to a file yourself.
+      </p>
+      <p>
+        A backup file holds your records in plain JSON. It goes wherever you choose to share or save it (for example Google Drive
+        or your files), and that service’s own privacy policy then applies to it.
+      </p>
+    </section>
+
+    <section>
+      <h2>If you sign in (optional)</h2>
+      <p>
+        An account adds cloud backup and sync between phones. Accounts are provided by
+        <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">Supabase</a>, which stores:
+      </p>
+      <ul>
+        <li><strong>Your sign-in details:</strong> your email address and password (stored scrambled by Supabase, never readable).</li>
+        <li>
+          <strong>If you continue with Google:</strong> the name, email address and profile picture link that Google shares when you
+          agree on its screen. Coinroot asks for nothing else from your Google account and can’t see your Gmail, contacts or files.
+        </li>
+        <li><strong>Your profile:</strong> nickname, phone number (if you add one) and profile photo (if you add one).</li>
+        <li><strong>Your records:</strong> accounts, categories and entries, so they sync to your other phones.</li>
+      </ul>
+      <p>
+        Your records are only reachable with your own sign-in: the database lets each account read and change only its own rows.
+        They are used only to run sync and sign-in for you.
+      </p>
+    </section>
+
+    <section>
+      <h2>When the app uses the internet</h2>
+      <ul>
+        <li>
+          <strong>App updates.</strong> At start, the app asks Expo’s update service for small fixes, and once a day (you can turn
+          this off in Settings) it checks GitHub for a new version. These requests carry the app’s version, not your records.
+        </li>
+        <li><strong>Sign-in and sync,</strong> only while you are signed in, as described above.</li>
+      </ul>
+      <p>As with any internet request, these services see your phone’s IP address.</p>
+    </section>
+
+    <section>
+      <h2>This website</h2>
+      <p>
+        This site sets no cookies and loads no trackers or third-party fonts. It is hosted on Vercel, which may keep standard
+        server logs (such as IP addresses) to run and protect the site. The download links point to GitHub.
+      </p>
+    </section>
+
+    <section>
+      <h2>Your choices</h2>
+      <ul>
+        <li><strong>Use it without an account:</strong> nothing leaves your phone.</li>
+        <li><strong>Log out:</strong> stops sync on that phone and clears your profile from it.</li>
+        <li>
+          <strong>Settings → Set up accounts again:</strong> removes your accounts and entries from the phone and, while signed in,
+          marks them deleted in the cloud too.
+        </li>
+        <li>
+          <strong>Delete your cloud account:</strong> to have your account and everything stored with it erased, ask through the
+          contact below.
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Changes</h2>
+      <p>If this policy changes, the new version is posted on this page with a new date at the top.</p>
+    </section>
+
+    <section>
+      <h2>Contact</h2>
+      <p>
+        Coinroot is open source, so you can check what it does in
+        <a href={REPO_URL} target="_blank" rel="noopener noreferrer">its code on GitHub</a>. For questions or requests, open an
+        issue there (please don’t post personal details in it).
+      </p>
+    </section>
+  </main>
+
+  <footer class="container bottom">
+    <p>© {year} Coinroot · <a href="/">Home</a></p>
+  </footer>
+</Base>
+
+<style>
+  .top {
+    border-bottom: 1px solid var(--border);
+  }
+  .top-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 64px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .brand img {
+    border-radius: 8px;
+    background: #fff;
+  }
+  .back {
+    color: var(--primary);
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .back:hover {
+    text-decoration: underline;
+  }
+
+  .policy {
+    max-width: 760px;
+    padding-top: clamp(32px, 6vw, 56px);
+    padding-bottom: 48px;
+  }
+  h1 {
+    font-size: clamp(2rem, 5vw, 2.6rem);
+    font-weight: 600;
+    line-height: 1.2;
+    margin: 0;
+  }
+  .updated {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin: 8px 0 24px;
+  }
+  .lead {
+    font-size: 1.1rem;
+  }
+  section {
+    margin-top: 36px;
+  }
+  h2 {
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin: 0 0 12px;
+  }
+  p,
+  li {
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+  p {
+    margin: 0 0 12px;
+  }
+  ul {
+    margin: 0 0 12px;
+    padding-left: 1.25rem;
+  }
+  li + li {
+    margin-top: 6px;
+  }
+  strong {
+    font-weight: 600;
+  }
+  main a {
+    color: var(--primary);
+  }
+
+  .bottom {
+    max-width: 760px;
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+    padding-bottom: 40px;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .bottom a {
+    color: inherit;
+  }
+</style>

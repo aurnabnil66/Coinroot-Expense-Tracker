@@ -321,6 +321,7 @@ const releaseDate =
             ))
           }
         </div>
+        <p class="privacy-more" data-reveal><a href="/privacy">Read the full privacy policy</a></p>
       </div>
     </section>
 
@@ -451,7 +452,7 @@ const releaseDate =
       </a>
       <p>Every taka has a root. Made in Bangladesh.</p>
       <p class="credit">The Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the Creative Commons 3.0 Attribution License.</p>
-      <p class="copy">© {year} Coinroot</p>
+      <p class="copy"><a href="/privacy">Privacy</a> · © {year} Coinroot</p>
     </div>
   </footer>
 </Base>
@@ -1191,6 +1192,16 @@ const releaseDate =
   }
   .copy {
     margin-left: auto;
+  }
+  .copy a {
+    color: inherit;
+  }
+  .privacy-more {
+    margin-top: 32px;
+  }
+  .privacy-more a {
+    color: var(--primary);
+    font-weight: 500;
   }
   /* Attribution the Android robot's licence asks for, on its own line under the footer. */
   .footer .credit {

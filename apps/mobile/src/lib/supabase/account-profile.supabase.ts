@@ -1,3 +1,4 @@
+import { nicknameSchema } from '@/lib/schemas';
 import type { Profile } from '@/lib/storage';
 
 /**
@@ -14,12 +15,27 @@ export type AccountProfile = {
 /** A blank profile: what's left on the phone after logging out. */
 export const EMPTY_PROFILE: Profile = { nickname: '', photo: null, email: '', phone: null };
 
-/** Reads the account's profile from `user_metadata`, ignoring anything malformed. */
+/**
+ * Reads the account's profile from `user_metadata`, ignoring anything malformed. An account
+ * made with Google has no nickname until the user saves one, so the first word of the name
+ * Google gives (`given_name`, else `full_name` / `name`) stands in when it's a valid nickname.
+ */
 export function readAccountProfile(metadata: unknown): AccountProfile {
   const value = metadata && typeof metadata === 'object' ? (metadata as Record<string, unknown>) : {};
   const nickname = typeof value.nickname === 'string' ? value.nickname.trim() : '';
   const phone = typeof value.phone === 'string' && value.phone.trim() ? value.phone.trim() : null;
-  return { nickname, phone };
+  return { nickname: nickname || nicknameFromName(value), phone };
+}
+
+/** The first word of the name a sign-in provider gave, if it's a valid nickname; else ''. */
+function nicknameFromName(value: Record<string, unknown>): string {
+  for (const key of ['given_name', 'full_name', 'name']) {
+    const name = value[key];
+    if (typeof name !== 'string') continue;
+    const first = nicknameSchema.safeParse(name.trim().split(/\s+/)[0] ?? '');
+    if (first.success) return first.data;
+  }
+  return '';
 }
 
 /** When the account's photo was uploaded (`user_metadata.photo_version`), or `null` if it has none. */
