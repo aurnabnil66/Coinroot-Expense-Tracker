@@ -113,7 +113,7 @@ const canDownload = release.status !== 'none';
 const qrSvg = canDownload ? await apkQrSvg() : '';
 const releaseDate =
   release.status === 'available'
-    ? release.publishedAt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+    ? release.publishedAt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Dhaka' })
     : '';
 ---
 
