@@ -8,16 +8,13 @@ Before a release: change the heading to the new version, replace the text, commi
 Keep only the newest version here; older notes stay on GitHub Releases.
 -->
 
-## 1.0.0
+## 1.1.0
 
-The first version of Coinroot: one calm place for every taka, whether it sits in a bank, in your wallet, on your phone or in savings that grow month by month.
+Savings that start from the money you already have, and an easier way in.
 
-- **Income, expenses and transfers**: moving money between your own accounts is never mistaken for spending.
-- **Money tree**: follow any taka back to where it started, and see what's still left along the way.
-- **Accounts** that know their own balance, with a quick way to match them to what you really have.
-- **Monthly summary**: every month leaves a short story of what came in, what went out and what you set aside.
-- **Backup and spreadsheets**: your records live on your phone, with a backup ready whenever you want one, and room to bring in what you kept elsewhere.
-- **Optional account**: sign in only when you'd like your records on more than one phone; everything else works offline.
-- **Room to type**: whichever field you tap (a note, an amount, a name) rises above the keyboard instead of hiding behind it.
-- **Updates**: small fixes arrive on their own, and when a new version is out, Coinroot lets you know; nothing about you is ever sent.
-- Light and dark themes, and a Simple mode for the entries you make every day.
+- **Open savings from an account**: move money from a bank, cash or wallet straight into a new savings account, and add more whenever you like; it never counts as spending.
+- **Continue with Google**: sign in with the Google account already on your phone, and land in the same account you made with your email.
+- **Delete an account**: remove an account you no longer use, with its entries, or archive it to keep its history.
+- **Your records, your choice**: anything you recorded before signing in can come with you into your account, with accounts of the same name merged or kept apart.
+- **Log out cleanly**: logging out leaves the phone ready for a fresh start, while your records wait safely in your account.
+- Lists that open from the bottom of the screen no longer hide behind Android's navigation buttons.
