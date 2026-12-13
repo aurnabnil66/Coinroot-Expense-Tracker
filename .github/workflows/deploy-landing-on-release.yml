@@ -1,0 +1,31 @@
+# Rebuilds the landing page on Vercel when an app release is published, so the download
+# section's version, date and size (read from GitHub at build time) show the new release.
+# `bun run release` publishes with your GitHub token, which starts this workflow.
+#
+# Needs the repository secret VERCEL_DEPLOY_HOOK_URL: Vercel → the landing page project →
+# Settings → Git → Deploy Hooks (branch `main`). Also runs by hand from Actions.
+name: Deploy landing page on release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Wait for GitHub to list the release as latest
+        run: sleep 30
+      - name: Start a Vercel production deploy
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::error::Add the VERCEL_DEPLOY_HOOK_URL repository secret (Vercel → Settings → Git → Deploy Hooks)."
+            exit 1
+          fi
+          curl --fail --silent --show-error -X POST "$HOOK"

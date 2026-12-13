@@ -85,4 +85,4 @@ try {
 }
 
 console.log(`\n✔ Released v${version}. The website's Download button serves it now.`);
-console.log('  Rebuild and deploy the website to update the version shown next to the button.');
+console.log('  The website rebuilds by itself (GitHub Actions: Deploy landing page on release) to show the new version.');
