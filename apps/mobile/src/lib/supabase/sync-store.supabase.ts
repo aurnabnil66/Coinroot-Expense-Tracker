@@ -19,7 +19,7 @@ import {
   type SyncSkip,
   whenDatabaseReady,
 } from '@/lib/db';
-import { MAX_STORED_SKIPS, setupStateSetting, syncStateSetting } from '@/lib/storage';
+import { forgetProfileBeforeLogIn, MAX_STORED_SKIPS, setupStateSetting, syncStateSetting } from '@/lib/storage';
 
 import { AUTH_MESSAGES } from './auth-messages.supabase';
 import { authStore } from './auth-store.supabase';
@@ -142,6 +142,8 @@ async function runOnce(): Promise<void> {
     // A new phone, records the user added to the account, or a phone emptied by "Set up accounts again".
     if (state.owner !== null) prepareForNewAccount(db);
     syncStateSetting.set({ owner: session.userId, cursors: {}, lastSyncedAt: null, skipped: [] });
+    // The account has the phone now; the profile from before the log-in isn't coming back.
+    forgetProfileBeforeLogIn();
   }
 
   commit({ status: 'syncing', offReason: null, error: null, pending: pendingCount(db) });
