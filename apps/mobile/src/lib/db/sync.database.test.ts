@@ -2,11 +2,13 @@ import { describe, expect, it } from '@jest/globals';
 import { and, eq, isNull } from 'drizzle-orm';
 
 import { readBackup, restoreBackup } from './backup.database';
+import { joinSummary, mergeSameNameAccounts, readRemoteAccounts, renameSameNameAccounts } from './join.database';
 import { accountToRow, transactionToRow } from './mappers.database';
 import type { LedgerDatabase } from './queries.database';
 import { accounts, categories, transactions } from './schema.database';
 import { defaultCategoryRows } from './seed-rows.database';
 import {
+  forgetAccountRecords,
   hasLedgerData,
   pendingCount,
   prepareForNewAccount,
@@ -596,3 +598,126 @@ describe('account change on a phone', () => {
     expect(other.live('categories').every((row) => row.user_id === 'user-b')).toBe(true);
   });
 });
+
+describe('forgetAccountRecords (log-out)', () => {
+  it("empties the phone without deleting anything in the cloud, and the next account gets what's made afterwards", async () => {
+    const server = new FakeServer();
+    const a = phone();
+    const office = addAccount(a.db, 'Office Bank', 'bank');
+    addExpense(a.db, office, 'Food', 50000);
+    await a.sync(server);
+
+    // Log out of user-a: nothing of theirs is left on the phone, nothing waits to upload.
+    forgetAccountRecords(a.db, () => uid('cat'));
+    expect(hasLedgerData(a.db)).toBe(false);
+    const fresh = a.db.select().from(categories).all();
+    expect(fresh.map((c) => c.name)).toEqual(defaultCategoryRows(() => 'x').map((c) => c.name));
+    expect(fresh.every((c) => c.deletedAt === null && c.syncedUpdatedAt === null)).toBe(true);
+
+    // Recorded without an account, then logging in to user-b (owner reset, as the app does).
+    const cash = addAccount(a.db, 'Cash');
+    addExpense(a.db, cash, 'Transport', 3500, 'Bus');
+    await syncLedger(a.db, server.remote('user-b'), { userId: 'user-b' });
+
+    const ofUser = (userId: string, table: SyncTable) => server.live(table).filter((row) => row.user_id === userId);
+    expect(ofUser('user-b', 'accounts').map((row) => row.name)).toEqual(['Cash']);
+    expect(ofUser('user-b', 'transactions').map((row) => row.note)).toEqual(['Bus']);
+    // user-a's records are untouched in the cloud.
+    expect(ofUser('user-a', 'accounts').map((row) => row.name)).toEqual(['Office Bank']);
+    expect(ofUser('user-a', 'transactions')).toHaveLength(1);
+  });
+
+  it('brings the records back, plus what was made signed out, when the same account logs in again', async () => {
+    const server = new FakeServer();
+    const a = phone();
+    const office = addAccount(a.db, 'Office Bank', 'bank');
+    addExpense(a.db, office, 'Food', 50000, 'Lunch');
+    await a.sync(server);
+
+    forgetAccountRecords(a.db, () => uid('cat'));
+    const cash = addAccount(a.db, 'Cash');
+    addExpense(a.db, cash, 'Food', 2000, 'Snack');
+    await syncLedger(a.db, server.remote(USER), { userId: USER });
+
+    const liveAccounts = a.db.select().from(accounts).where(isNull(accounts.deletedAt)).all();
+    const liveEntries = a.db.select().from(transactions).where(isNull(transactions.deletedAt)).all();
+    expect(liveAccounts.map((row) => row.name).sort()).toEqual(['Cash', 'Office Bank']);
+    expect(liveEntries.map((row) => row.note).sort()).toEqual(['Lunch', 'Snack']);
+    expect(server.live('transactions')).toHaveLength(2);
+    // One "Food" category: the phone's fresh default matched the account's by name.
+    const food = a.db.select().from(categories).where(and(eq(categories.name, 'Food'), isNull(categories.deletedAt))).all();
+    expect(food).toHaveLength(1);
+  });
+});
+
+describe('joining an account with records made without one', () => {
+  /** user-a already has "Cash" and "Bank Account" in the cloud, with a lunch from Cash. */
+  async function cloudWithAccount() {
+    const server = new FakeServer();
+    const other = phone();
+    const cash = addAccount(other.db, 'Cash');
+    addAccount(other.db, 'Bank Account', 'bank');
+    addExpense(other.db, cash, 'Food', 50000, 'Lunch');
+    await other.sync(server);
+    return server;
+  }
+
+  /** A phone used without an account: "cash " (same as the cloud's Cash), a bank named "Cash", and "Wallet". */
+  function guestPhone() {
+    const guest = phone();
+    const cash = addAccount(guest.db, 'cash ');
+    const bankCalledCash = addAccount(guest.db, 'Cash', 'bank');
+    const wallet = addAccount(guest.db, 'Wallet');
+    addExpense(guest.db, cash, 'Transport', 3500, 'Bus');
+    addExpense(guest.db, wallet, 'Food', 2000, 'Snack');
+    return { guest, cash, bankCalledCash, wallet };
+  }
+
+  it('lists the cloud accounts across pages and matches names ignoring case and spaces, same type only', async () => {
+    const server = await cloudWithAccount();
+    const remote = await readRemoteAccounts(server.remote(USER), 1);
+    expect(remote.map((a) => a.name).sort()).toEqual(['Bank Account', 'Cash']);
+
+    const { guest, cash } = guestPhone();
+    const summary = joinSummary(guest.db, remote);
+    expect(summary).toMatchObject({ accounts: 3, entries: 2 });
+    // The bank called "Cash" isn't the cloud's cash account.
+    expect(summary.sameNames).toEqual([{ localId: cash, remoteId: remote.find((a) => a.name === 'Cash')!.id, name: 'Cash', type: 'cash' }]);
+  });
+
+  it('merge: the phone\'s entries join the account\'s Cash, and nothing doubles after the sync', async () => {
+    const server = await cloudWithAccount();
+    const { guest, cash } = guestPhone();
+    const summary = joinSummary(guest.db, await readRemoteAccounts(server.remote(USER)));
+    mergeSameNameAccounts(guest.db, summary.sameNames, stamp());
+    expect(guest.db.select().from(accounts).where(eq(accounts.id, cash)).all()).toHaveLength(0);
+
+    await guest.sync(server);
+    const names = guest.db.select().from(accounts).where(isNull(accounts.deletedAt)).all().map((a) => a.name).sort();
+    expect(names).toEqual(['Bank Account', 'Cash', 'Cash', 'Wallet']);
+    const cloudCash = server.live('accounts').filter((row) => row.name === 'Cash' && row.type === 'cash');
+    expect(cloudCash).toHaveLength(1);
+    const onCloudCash = server.live('transactions').filter((row) => row.from_id === cloudCash[0].id).map((row) => row.note).sort();
+    expect(onCloudCash).toEqual(['Bus', 'Lunch']);
+  });
+
+  it('keep both: the phone\'s copy is renamed and uploaded as its own account', async () => {
+    const server = await cloudWithAccount();
+    const { guest } = guestPhone();
+    const summary = joinSummary(guest.db, await readRemoteAccounts(server.remote(USER)));
+    renameSameNameAccounts(guest.db, summary.sameNames, stamp());
+    await guest.sync(server);
+    // The phone's own spelling ("cash ") is kept, trimmed, with the suffix.
+    expect(server.live('accounts').map((row) => String(row.name)).sort()).toEqual(['Bank Account', 'Cash', 'Cash', 'Wallet', 'cash (this phone)']);
+  });
+
+  it('keeps renamed names within 40 characters', () => {
+    const guest = phone();
+    const long = addAccount(guest.db, 'A very long savings account name here!!');
+    renameSameNameAccounts(guest.db, [{ localId: long, remoteId: 'r', name: 'x', type: 'cash' }], stamp());
+    const name = guest.db.select().from(accounts).where(eq(accounts.id, long)).get()!.name;
+    expect(name.length).toBeLessThanOrEqual(40);
+    expect(name.endsWith(' (this phone)')).toBe(true);
+  });
+});
+

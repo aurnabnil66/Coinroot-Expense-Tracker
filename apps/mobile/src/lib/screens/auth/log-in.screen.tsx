@@ -3,6 +3,8 @@ import { router } from 'expo-router';
 import { Controller, useForm } from 'react-hook-form';
 import { View } from 'react-native';
 
+import { GoogleSignInButton } from '@/lib/components';
+
 import { Text } from '@/lib/gluestack-ui/text';
 import { VStack } from '@/lib/gluestack-ui/vstack';
 import { emailSchema, type LogInFormInput, type LogInFormValues, logInFormDefaults, logInFormSchema } from '@/lib/schemas';
@@ -114,6 +116,7 @@ export function LogInForm({ onDone, onSignUp }: LogInFormProps) {
       </VStack>
       {errors.root ? <Text className="text-sm text-destructive">{errors.root.message}</Text> : null}
       <Button label="Log in" size="lg" loading={isSubmitting} onPress={() => void handleSubmit(onSubmit)()} />
+      <GoogleSignInButton onDone={onDone} />
       <LinkPrompt question="New to Coinroot?" action="Create account" onPress={onSignUp} />
       {isCloudConfigured ? null : (
         <Text className="text-center text-xs text-muted-foreground">

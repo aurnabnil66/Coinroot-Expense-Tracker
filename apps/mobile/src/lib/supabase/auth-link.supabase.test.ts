@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { authLinkParams, readAuthLink } from './auth-link.supabase';
+import { authLinkParams, isOAuthRedirect, readAuthLink, redirectSystemPath } from './auth-link.supabase';
 import { AUTH_MESSAGES } from './auth-messages.supabase';
 
 describe('authLinkParams', () => {
@@ -66,5 +66,21 @@ describe('readAuthLink', () => {
   it('needs a code', () => {
     expect(readAuthLink({ code: '  ' })).toEqual({ kind: 'none' });
     expect(readAuthLink({})).toEqual({ kind: 'none' });
+  });
+});
+
+describe('Google sign-in redirect', () => {
+  it('recognises the redirect with any prefix or query', () => {
+    expect(isOAuthRedirect('coinroot://oauth-callback?code=abc')).toBe(true);
+    expect(isOAuthRedirect('/oauth-callback')).toBe(true);
+    expect(isOAuthRedirect('exp://192.168.0.2:8081/--/oauth-callback/#error=access_denied')).toBe(true);
+    expect(isOAuthRedirect('coinroot://auth-callback?code=abc')).toBe(false);
+    expect(isOAuthRedirect('/transaction/oauth-callback-note')).toBe(false);
+  });
+
+  it('keeps the router where it is, or opens the first screen on a cold start', () => {
+    expect(redirectSystemPath({ path: 'coinroot://oauth-callback?code=abc', initial: false })).toBeNull();
+    expect(redirectSystemPath({ path: 'coinroot://oauth-callback?code=abc', initial: true })).toBe('/');
+    expect(redirectSystemPath({ path: 'coinroot://auth-callback?code=abc', initial: false })).toBe('coinroot://auth-callback?code=abc');
   });
 });

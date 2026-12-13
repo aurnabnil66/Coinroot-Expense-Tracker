@@ -6,6 +6,7 @@ import {
   accountBalance,
   balanceAdjustment,
   dailySpending,
+  deleteAccountMessage,
   deleteTransactionMessage,
   findCategoryByName,
   flattenMoneyTree,
@@ -283,5 +284,13 @@ describe('moneyTree', () => {
   it('hides the children of collapsed nodes when flattened', () => {
     const tree = moneyTree('salary', all)!;
     expect(flattenMoneyTree(tree.root, new Set(['to-primary'])).map((n) => n.tx.id)).toEqual(['salary', 'to-primary']);
+  });
+});
+
+describe('deleteAccountMessage', () => {
+  it('warns about entries and other balances only when the account has entries', () => {
+    expect(deleteAccountMessage('Cash', 0)).toBe("Cash has no entries. This can't be undone.");
+    expect(deleteAccountMessage('Cash', 1)).toMatch(/^This also deletes its 1 entry\. Transfers/);
+    expect(deleteAccountMessage('Cash', 42)).toMatch(/^This also deletes all 42 of its entries\..*archive it instead\.$/);
   });
 });

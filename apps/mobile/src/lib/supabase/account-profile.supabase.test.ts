@@ -17,6 +17,14 @@ describe('readAccountProfile', () => {
     expect(readAccountProfile({ nickname: 5, phone: '' })).toEqual({ nickname: '', phone: null });
     expect(readAccountProfile('text')).toEqual({ nickname: '', phone: null });
   });
+
+  it("uses the first name from Google when the account has no nickname", () => {
+    expect(readAccountProfile({ given_name: 'Nusrat', full_name: 'Nusrat Jahan' }).nickname).toBe('Nusrat');
+    expect(readAccountProfile({ full_name: '  Tanvir Ahmed ' }).nickname).toBe('Tanvir');
+    expect(readAccountProfile({ nickname: 'Tanu', given_name: 'Tanvir' }).nickname).toBe('Tanu');
+    // Not a valid nickname (too short, starts with a digit): left blank, so setup asks for one.
+    expect(readAccountProfile({ given_name: 'A', name: '1st User' }).nickname).toBe('');
+  });
 });
 
 describe('profileFromAccount', () => {

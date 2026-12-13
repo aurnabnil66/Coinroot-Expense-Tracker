@@ -100,26 +100,28 @@ function SetupFlow() {
 
   if (step === 'welcome') return <Welcome onStart={start} />;
 
+  const afterLogIn = async () => {
+    // A new phone: the account's records come down with the first sync and finish setup by
+    // themselves (the root layout then shows the app). Waits at most 15 s.
+    await syncStore.syncWithin(15_000);
+    if (setupStateSetting.get() !== 'none') return;
+    // A profile without a nickname is filled in next.
+    if (profileSetting.get().nickname) setStep('types');
+    else start('profile');
+  };
+
   if (step === 'sign-up') {
     return (
       <FirstStepScreen title="Create your account" subtitle="Your data stays on this phone. The account is for backup and sync later." onBack={() => setStep('welcome')}>
-        <SignUpForm onDone={() => setStep('types')} onLogIn={() => start('log-in')} />
+        {/* Google may sign in to an account that already exists, so it continues like a log-in. */}
+        <SignUpForm onDone={() => setStep('types')} onLogIn={() => start('log-in')} onGoogle={afterLogIn} />
       </FirstStepScreen>
     );
   }
 
   if (step === 'log-in') {
-    const afterLogIn = async () => {
-      // A new phone: the account's records come down with the first sync and finish setup by
-      // themselves (the root layout then shows the app). Waits at most 15 s.
-      await syncStore.syncWithin(15_000);
-      if (setupStateSetting.get() !== 'none') return;
-      // A profile without a nickname is filled in next.
-      if (profileSetting.get().nickname) setStep('types');
-      else start('profile');
-    };
     return (
-      <FirstStepScreen title="Welcome back" subtitle="Log in with the email you signed up with." onBack={() => setStep('welcome')}>
+      <FirstStepScreen title="Welcome back" subtitle="Log in with Google or the email you signed up with." onBack={() => setStep('welcome')}>
         <LogInForm onDone={afterLogIn} onSignUp={() => start('sign-up')} />
       </FirstStepScreen>
     );

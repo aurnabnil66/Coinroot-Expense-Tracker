@@ -55,3 +55,31 @@ export function readAuthLink(params: Record<string, string | undefined>): AuthLi
   if (code) return { kind: 'code', code, flowId: params.sb_flow_id?.trim() || null };
   return { kind: 'none' };
 }
+
+/**
+ * Where Google sign-in sends the browser back to: `coinroot://oauth-callback?code=…`. The
+ * sign-in that opened the browser reads it (`openAuthSessionAsync`) and redeems the code.
+ */
+export const OAUTH_REDIRECT_PATH = 'oauth-callback';
+
+/** True for the Google sign-in redirect (any scheme or host prefix, with or without a query). */
+export function isOAuthRedirect(path: string): boolean {
+  const withoutQuery = path.split(/[?#]/)[0] ?? '';
+  return withoutQuery.replace(/\/+$/, '').split('/').pop() === OAUTH_REDIRECT_PATH;
+}
+
+/**
+ * Expo Router's `redirectSystemPath` (`src/app/+native-intent.tsx`): on Android the Google
+ * redirect also reaches the router as a deep link. The sign-in already handles it, so the
+ * router stays where it is instead of showing "Unmatched route". If Android closed the app
+ * while the browser was open, the app starts on its first screen (the sign-in is lost; tap
+ * "Continue with Google" again).
+ */
+export function redirectSystemPath({ path, initial }: { path: string; initial: boolean }): string | null {
+  try {
+    if (!isOAuthRedirect(path)) return path;
+    return initial ? '/' : null;
+  } catch {
+    return path;
+  }
+}

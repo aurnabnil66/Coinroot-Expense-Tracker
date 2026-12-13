@@ -3,6 +3,8 @@ import { router } from 'expo-router';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { View } from 'react-native';
 
+import { GoogleSignInButton } from '@/lib/components';
+
 import { Text } from '@/lib/gluestack-ui/text';
 import { VStack } from '@/lib/gluestack-ui/vstack';
 import { NICKNAME_MAX, PASSWORD_MIN, type SignUpFormInput, type SignUpFormValues, signUpFormDefaults, signUpFormSchema } from '@/lib/schemas';
@@ -17,7 +19,7 @@ export function SignUpScreen() {
       <ModalHeader title="Create account" onClose={() => router.back()} />
       <ScreenContainer>
         <VStack className="pt-6">
-          <SignUpForm onDone={() => router.back()} onLogIn={() => router.replace('/log-in')} />
+          <SignUpForm onDone={() => router.back()} onLogIn={() => router.replace('/log-in')} onGoogle={() => router.back()} />
         </VStack>
       </ScreenContainer>
     </View>
@@ -27,10 +29,12 @@ export function SignUpScreen() {
 type SignUpFormProps = {
   onDone: () => void;
   onLogIn: () => void;
+  /** After "Continue with Google" (an existing account may come with records to sync). */
+  onGoogle: () => void | Promise<void>;
 };
 
 /** Nickname, email, password and optional phone; creates the account and saves the profile. */
-export function SignUpForm({ onDone, onLogIn }: SignUpFormProps) {
+export function SignUpForm({ onDone, onLogIn, onGoogle }: SignUpFormProps) {
   const dialog = useDialog();
   const {
     control,
@@ -145,6 +149,7 @@ export function SignUpForm({ onDone, onLogIn }: SignUpFormProps) {
       />
       {errors.root ? <Text className="text-sm text-destructive">{errors.root.message}</Text> : null}
       <Button label="Create account" size="lg" className="mt-2" loading={isSubmitting} onPress={() => void handleSubmit(onSubmit)()} />
+      <GoogleSignInButton onDone={onGoogle} />
       <LinkPrompt question="Already have an account?" action="Log in" onPress={onLogIn} />
     </VStack>
   );

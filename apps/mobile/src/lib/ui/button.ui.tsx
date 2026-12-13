@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 
 import {
   Button as GluestackButton,
@@ -33,6 +33,11 @@ type ButtonProps = {
   size?: ButtonSize;
   /** Leading icon (any gluestack icon, e.g. `AddIcon`). Hidden while loading. */
   icon?: ComponentProps<typeof Icon>['as'];
+  /**
+   * Leading mark drawn in its own colours instead of `icon` (e.g. `GoogleLogo`, which must
+   * keep Google's colours). Hidden while loading.
+   */
+  leading?: ReactNode;
   /** Shows a spinner and disables the button (e.g. while a form saves). */
   loading?: boolean;
   /** Label shown while loading (defaults to `label`). */
@@ -126,6 +131,7 @@ export function Button({
   color = 'primary',
   size,
   icon,
+  leading,
   loading = false,
   loadingLabel,
   disabled = false,
@@ -150,7 +156,13 @@ export function Button({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: disabled || loading, busy: loading }}>
-      {loading ? <ButtonLoader tone={spinnerTone(variant, color)} /> : icon ? <ButtonIcon as={icon} size={sizes.icon} className={colorText} /> : null}
+      {loading ? (
+        <ButtonLoader tone={spinnerTone(variant, color)} />
+      ) : leading ? (
+        leading
+      ) : icon ? (
+        <ButtonIcon as={icon} size={sizes.icon} className={colorText} />
+      ) : null}
       <ButtonText numberOfLines={1} className={textClass}>
         {loading && loadingLabel ? loadingLabel : label}
       </ButtonText>

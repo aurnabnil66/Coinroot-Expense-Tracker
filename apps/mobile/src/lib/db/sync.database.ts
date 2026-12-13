@@ -32,6 +32,7 @@ import { and, asc, count, eq, getTableColumns, gt, isNotNull, isNull, sql } from
 
 import type { LedgerDatabase } from './queries.database';
 import { accounts, categories, transactions } from './schema.database';
+import { defaultCategoryRows } from './seed-rows.database';
 
 /** In this order: categories first, so a pulled category can replace a local default before its entries arrive. */
 export const SYNC_TABLES = ['categories', 'accounts', 'transactions'] as const;
@@ -426,5 +427,21 @@ export function prepareForNewAccount(database: LedgerDatabase): void {
       tx.delete(table).where(isNotNull(table.deletedAt)).run();
       tx.update(table).set({ syncedUpdatedAt: null }).run();
     }
+  });
+}
+
+/**
+ * At log-out: removes the account's records from this phone for good (they stay in the cloud)
+ * and starts over with the default categories, never synced. A hard delete, not the soft
+ * delete of "Set up accounts again": soft-deleted rows would be uploaded as deletions the next
+ * time this account logs in and wipe its records in the cloud. Whatever the user records
+ * afterwards, signed out, belongs to whichever account logs in next (merged on its first sync).
+ */
+export function forgetAccountRecords(database: LedgerDatabase, makeId: () => string): void {
+  database.transaction((tx) => {
+    tx.delete(transactions).run();
+    tx.delete(accounts).run();
+    tx.delete(categories).run();
+    tx.insert(categories).values(defaultCategoryRows(makeId)).run();
   });
 }

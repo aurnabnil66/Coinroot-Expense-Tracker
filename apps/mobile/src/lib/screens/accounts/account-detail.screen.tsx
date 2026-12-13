@@ -6,7 +6,7 @@ import { ACCOUNT_TYPE_LABELS } from '@/lib/constants';
 import { getAccountBalances, getAccountTransactions, getTransactionsBetween } from '@/lib/db';
 import { Box } from '@/lib/gluestack-ui/box';
 import { HStack } from '@/lib/gluestack-ui/hstack';
-import { CheckCircleIcon } from '@/lib/gluestack-ui/icon';
+import { AddIcon, CheckCircleIcon } from '@/lib/gluestack-ui/icon';
 import { Text } from '@/lib/gluestack-ui/text';
 import { VStack } from '@/lib/gluestack-ui/vstack';
 import { useLedger, useLedgerQuery } from '@/lib/hooks';
@@ -78,14 +78,24 @@ export function AccountDetailScreen() {
           Opening <AmountText amount={account.openingBalance} className="text-sm font-normal text-muted-foreground" /> on{' '}
           {formatFullDate(account.openingDate)}
         </Text>
-        <Button
-          label={account.type === 'cash' ? 'Count cash' : 'Check balance'}
-          variant="outline"
-          size="sm"
-          icon={CheckCircleIcon}
-          className="mt-4"
-          onPress={() => router.push({ pathname: '/balance-check', params: { accountId: account.id } })}
-        />
+        <HStack className="mt-4 gap-2">
+          {account.type === 'savings' && !account.archived ? (
+            // A deposit is a transfer from another account, so it's never counted as spending.
+            <Button
+              label="Add money"
+              size="sm"
+              icon={AddIcon}
+              onPress={() => router.push({ pathname: '/transaction-form', params: { type: 'transfer', toId: account.id } })}
+            />
+          ) : null}
+          <Button
+            label={account.type === 'cash' ? 'Count cash' : 'Check balance'}
+            variant="outline"
+            size="sm"
+            icon={CheckCircleIcon}
+            onPress={() => router.push({ pathname: '/balance-check', params: { accountId: account.id } })}
+          />
+        </HStack>
       </VStack>
 
       <Card className="flex-row">

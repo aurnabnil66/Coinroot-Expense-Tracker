@@ -37,6 +37,19 @@ export function deleteTransactionMessage(linkedCount: number): string {
   return `${linked}. This can't be undone.`;
 }
 
+/**
+ * Body of the "Delete account?" confirmation. Deleting an account deletes every entry that uses
+ * it, and transfers to or from other accounts change those accounts' balances.
+ */
+export function deleteAccountMessage(name: string, entryCount: number): string {
+  if (entryCount === 0) return `${name} has no entries. This can't be undone.`;
+  const entries = entryCount === 1 ? 'its 1 entry' : `all ${entryCount} of its entries`;
+  return (
+    `This also deletes ${entries}. Transfers to or from your other accounts go too, so their balances change. ` +
+    "This can't be undone. To hide the account but keep its history, archive it instead."
+  );
+}
+
 /** What's left of a transaction's money after the transactions linked to it: amount − children. */
 export function remainingOf(parent: Transaction, transactions: readonly Transaction[]): number {
   return childrenOf(parent.id, transactions).reduce((left, child) => left - child.amount, parent.amount);

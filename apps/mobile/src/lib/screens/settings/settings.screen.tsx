@@ -29,7 +29,8 @@ import {
   useSyncStatus,
   useThemePreference,
 } from "@/lib/hooks";
-import { ledgerStore, type SyncSkip } from "@/lib/db";
+import { db, ledgerStore, pendingCount, type SyncSkip } from "@/lib/db";
+import { setupStateSetting } from "@/lib/storage";
 import { authStore, type SyncSnapshot, syncStore } from "@/lib/supabase";
 import {
   appVersion,
@@ -107,6 +108,8 @@ function syncSubtitle(sync: SyncSnapshot): string {
       return `Couldn't sync. ${sync.error ?? ""} Tap to try again.`.replace(/\s+/g, " ");
     case "blocked":
       return "Paused: this phone has another account's records";
+    case "joining":
+      return "Waiting: add this phone's records to your account?";
     case "off":
       return sync.offReason === "sample"
         ? "Off while exploring sample data"
@@ -160,19 +163,39 @@ export function SettingsScreen() {
         .join(" · ") || "Your nickname and photo"
     : "Add a nickname and a photo";
 
-  const logOut = () =>
-    dialog.confirm({
+  /** Signs out, then empties the phone and opens the start screen (the records stay in the cloud). */
+  const finishLogOut = async () => {
+    await authStore.signOut();
+    await ledgerStore.forgetAccountRecords();
+  };
+
+  const logOut = async () => {
+    // Changes the cloud doesn't have yet would be lost with the phone's copy.
+    let unsynced = 0;
+    const confirmed = await dialog.confirm({
       title: "Log out?",
-      message: "Your profile (nickname, email, phone, photo) is removed from this phone. Your accounts and transactions stay. You can log in again any time.",
+      message:
+        "Your accounts, entries and profile are removed from this phone. They stay safe in your account and come back when you log in again. Coinroot then opens its start screen.",
       tone: "warning",
       icon: LogOutIcon,
       confirmLabel: "Log out",
       onConfirm: async () => {
         // Upload the latest changes first (waits a few seconds at most).
         await syncStore.syncWithin(10_000);
-        await authStore.signOut();
+        unsynced = setupStateSetting.get() === "sample" ? 0 : pendingCount(db);
+        if (unsynced === 0) await finishLogOut();
       },
     });
+    if (!confirmed || unsynced === 0) return;
+    await dialog.confirm({
+      title: unsynced === 1 ? "1 change isn't saved to your account" : `${unsynced} changes aren't saved to your account`,
+      message:
+        "They haven't reached the cloud yet (no internet?). Logging out now deletes them from this phone. Connect to the internet and log out again, or back up to a file first.",
+      tone: "danger",
+      confirmLabel: "Log out anyway",
+      onConfirm: finishLogOut,
+    });
+  };
 
   const syncPressed = () => {
     if (sync.status === "blocked") {
@@ -480,7 +503,7 @@ export function SettingsScreen() {
             tone="danger"
             leading={<IconBadge icon={LogOutIcon} tone="danger" />}
             title="Log out"
-            subtitle="Removes your profile from this phone"
+            subtitle="Your records stay in your account"
             onPress={() => void logOut()}
           />
         ) : null}

@@ -15,6 +15,7 @@ export * from './empty-state.ui';
 export * from './error-state.ui';
 export * from './fab.ui';
 export * from './field-shell.ui';
+export * from './google-logo.ui';
 export * from './gradient-card.ui';
 export * from './icon-badge.ui';
 export * from './icon-button.ui';

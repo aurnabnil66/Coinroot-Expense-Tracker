@@ -1,4 +1,5 @@
 import { type ReactNode, useState } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   Actionsheet,
@@ -64,6 +65,7 @@ export function SelectField({
   createLabel = 'New',
 }: SelectFieldProps) {
   const [open, setOpen] = useState(false);
+  const insets = useSafeAreaInsets();
   const ripple = useRipple();
   const [query, setQuery] = useState('');
   const selected = options.find((option) => option.value === value);
@@ -106,7 +108,9 @@ export function SelectField({
 
       <Actionsheet isOpen={open} onClose={close} snapPoints={[70]}>
         <ActionsheetBackdrop />
-        <ActionsheetContent className="rounded-t-3xl bg-card">
+        {/* The sheet renders in a portal outside the safe-area provider, where `pb-safe` is 0, so
+            keep the last rows (e.g. "+ New category") above Android's 3-button navigation bar. */}
+        <ActionsheetContent className="rounded-t-3xl bg-card" style={{ paddingBottom: insets.bottom + 16 }}>
           <ActionsheetDragIndicatorWrapper>
             <ActionsheetDragIndicator />
           </ActionsheetDragIndicatorWrapper>

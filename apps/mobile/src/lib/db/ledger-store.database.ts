@@ -15,9 +15,10 @@ import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import { sampleAccounts, sampleCategories, sampleTransactions } from '@/lib/mocks';
 import type { Backup } from '@/lib/schemas';
 import { type ImportPlan, transactionsToCsv } from '@/lib/spreadsheet';
-import { setupStateSetting } from '@/lib/storage';
+import { EMPTY_SYNC_STATE, setupStateSetting, syncStateSetting } from '@/lib/storage';
 import type { Account, Category, Transaction } from '@/lib/types';
 
+import { deleteAccount, insertAccount } from './accounts.database';
 import { db } from './client.database';
 import { newId } from './id.database';
 import { readBackup, restoreBackup } from './backup.database';
@@ -26,6 +27,7 @@ import { accountToRow, categoryToRow, rowToAccount, rowToCategory, rowToTransact
 import { accounts, categories, transactions } from './schema.database';
 import { clearLedgerData, seedSampleData } from './seed.database';
 import { whenDatabaseReady } from './setup.database';
+import { forgetAccountRecords } from './sync.database';
 
 export type LedgerStatus = 'idle' | 'loading' | 'ready' | 'error';
 
@@ -162,6 +164,18 @@ export const ledgerStore = {
     }),
 
   /**
+   * After log-out: removes the account's records from this phone (they stay in the cloud),
+   * forgets which account it synced with, and goes back to the start screen (first-time
+   * setup's Welcome). Whatever is recorded next, signed out, goes to the next account that logs in.
+   */
+  forgetAccountRecords: () =>
+    write(() => {
+      forgetAccountRecords(db, newId);
+      syncStateSetting.set(EMPTY_SYNC_STATE);
+      setupStateSetting.set('none');
+    }),
+
+  /**
    * Re-reads the lists after cloud sync changed the database, so screens and queries update.
    * Returns the new `version` (the sync ignores this bump when deciding whether to sync again).
    */
@@ -226,13 +240,14 @@ export const ledgerStore = {
       });
     }),
 
-  addAccount: (input: AccountInput): Promise<Account> =>
+  /**
+   * Adds an account. A savings account can be opened with money from another account
+   * (`deposit`): saved as a transfer on the opening date, in the same database transaction.
+   */
+  addAccount: (input: AccountInput, deposit?: { fromId: string; amount: number }): Promise<Account> =>
     write(() => {
-      const now = nowIso();
       const account: Account = { ...input, id: newId(), sortOrder: nextSortOrder() };
-      db.insert(accounts)
-        .values({ ...accountToRow(account), createdAt: now, updatedAt: now })
-        .run();
+      insertAccount(db, account, { now: nowIso(), deposit: deposit ? { ...deposit, transferId: newId() } : null });
       return account;
     }),
 
@@ -245,6 +260,9 @@ export const ledgerStore = {
         .where(and(eq(accounts.id, id), isNull(accounts.deletedAt)))
         .run();
     }),
+
+  /** Deletes an account and every entry that uses it (`deleteAccount`); returns how many entries went. */
+  deleteAccount: (id: string): Promise<number> => write(() => deleteAccount(db, id, nowIso())),
 
   addCategory: (input: CategoryInput): Promise<Category> =>
     write(() => {

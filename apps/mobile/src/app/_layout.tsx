@@ -5,7 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 
-import { DatabaseGate } from '@/lib/components';
+import { DatabaseGate, SyncJoinPrompt } from '@/lib/components';
 import { FontFamily } from '@/lib/constants';
 import { GluestackUIProvider, useGluestackColors } from '@/lib/gluestack-ui/gluestack-ui-provider';
 import { useColorScheme, useLedger, useThemePreference } from '@/lib/hooks';
@@ -59,6 +59,8 @@ export default function RootLayout() {
           <DialogProvider>
             {/* Creates / updates the SQLite tables before any screen renders. */}
             <DatabaseGate>
+              {/* Asks before records made without an account go into a newly signed-in account. */}
+              <SyncJoinPrompt />
               <Stack screenOptions={{ headerShown: false }}>
                 {/* First launch shows only setup; finishing it switches to the app. */}
                 <Stack.Protected guard={setupDone}>
